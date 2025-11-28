@@ -22,6 +22,13 @@
 #include <mbedtls/version.h>
 #if MBEDTLS_VERSION_MAJOR >= 3
 #include <mbedtls/build_info.h>
+#if MBEDTLS_VERSION_MAJOR >= 4
+#include <mbedtls/private/ctr_drbg.h>
+#include <mbedtls/private/entropy.h>
+#else
+#include <mbedtls/entropy.h>
+#include <mbedtls/ctr_drbg.h>
+#endif
 #else
 #include <mbedtls/config.h>
 #include <mbedtls/certs.h>
@@ -31,8 +38,6 @@
 #include <mbedtls-compat.h>
 #include <mbedtls/debug.h>
 #include <mbedtls/ssl.h>
-#include <mbedtls/entropy.h>
-#include <mbedtls/ctr_drbg.h>
 #include <mbedtls/error.h>
 
 #include <string.h>
