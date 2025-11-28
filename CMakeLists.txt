@@ -1165,6 +1165,12 @@ macro(add_sample_prog ssl name)
             target_link_libraries(${name} crypt32)
         endif()
     endif()
+
+    # Propagate MSVC static runtime flags to samples
+    if (${MSVC} AND EVENT__MSVC_STATIC_RUNTIME)
+        set_property(TARGET ${name} PROPERTY
+            MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    endif()
 endmacro()
 if (NOT EVENT__DISABLE_SAMPLES)
     set(SAMPLES
