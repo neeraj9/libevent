@@ -42,13 +42,8 @@
 #ifdef USE_MBEDTLS
 #include <mbedtls/error.h>
 #include <mbedtls/ssl.h>
-#if MBEDTLS_VERSION_MAJOR >= 4
-#include <mbedtls/private/ctr_drbg.h>
-#include <mbedtls/private/entropy.h>
-#else
 #include <mbedtls/ctr_drbg.h>
 #include <mbedtls/entropy.h>
-#endif
 #else
 #include <openssl/ssl.h>
 #include <openssl/err.h>
