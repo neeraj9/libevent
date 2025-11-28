@@ -22,13 +22,6 @@
 #include <mbedtls/version.h>
 #if MBEDTLS_VERSION_MAJOR >= 3
 #include <mbedtls/build_info.h>
-#if MBEDTLS_VERSION_MAJOR >= 4
-#include <mbedtls/private/ctr_drbg.h>
-#include <mbedtls/private/entropy.h>
-#else
-#include <mbedtls/entropy.h>
-#include <mbedtls/ctr_drbg.h>
-#endif
 #else
 #include <mbedtls/config.h>
 #include <mbedtls/certs.h>
@@ -38,6 +31,8 @@
 #include <mbedtls-compat.h>
 #include <mbedtls/debug.h>
 #include <mbedtls/ssl.h>
+#include <mbedtls/entropy.h>
+#include <mbedtls/ctr_drbg.h>
 #include <mbedtls/error.h>
 
 #include <string.h>
@@ -247,12 +242,7 @@ main(void)
 	 * but makes interop easier in this simplified example */
 	mbedtls_ssl_conf_authmode(&conf, MBEDTLS_SSL_VERIFY_NONE);
 	mbedtls_ssl_conf_ca_chain(&conf, &cacert, NULL);
-#if MBEDTLS_VERSION_MAJOR < 4
 	mbedtls_ssl_conf_rng(&conf, mbedtls_ctr_drbg_random, &ctr_drbg);
-	// else use psa_generate_random in codebase
-	// for MBEDTLS_VERSION_MAJOR >= 4
-	// mbedtls_ssl_conf_rng() has been removed from the library.
-#endif
 	mbedtls_ssl_conf_dbg(&conf, my_debug, stdout);
 
 	ssl = bufferevent_mbedtls_dyncontext_new(&conf);
