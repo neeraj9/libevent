@@ -30,7 +30,11 @@
 #include <mbedtls/version.h>
 #include <mbedtls/ssl.h>
 #include <mbedtls/entropy.h>
+#if MBEDTLS_VERSION_MAJOR >= 4
+#include <mbedtls/private/ctr_drbg.h>
+#else
 #include <mbedtls/ctr_drbg.h>
+#endif
 #include <mbedtls/debug.h>
 #include "regress.h"
 #include "tinytest.h"
