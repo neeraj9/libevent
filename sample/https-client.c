@@ -42,8 +42,13 @@
 #ifdef USE_MBEDTLS
 #include <mbedtls/error.h>
 #include <mbedtls/ssl.h>
+#if MBEDTLS_VERSION_MAJOR >= 4
+#include <mbedtls/private/ctr_drbg.h>
+#include <mbedtls/private/entropy.h>
+#else
 #include <mbedtls/ctr_drbg.h>
 #include <mbedtls/entropy.h>
+#endif
 #else
 #include <openssl/ssl.h>
 #include <openssl/err.h>
@@ -410,8 +415,12 @@ main(int argc, char **argv)
 #ifdef USE_MBEDTLS
 	mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, (const unsigned char*)"libevent", sizeof("libevent"));
 	mbedtls_ssl_config_defaults(&config, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT);
+#if MBEDTLS_VERSION_MAJOR < 4
 	mbedtls_ssl_conf_rng(&config, mbedtls_ctr_drbg_random, &ctr_drbg);
-
+	// else use psa_generate_random in codebase
+	// for MBEDTLS_VERSION_MAJOR >= 4
+	// mbedtls_ssl_conf_rng() has been removed from the library.
+#endif
 	if (crt == NULL) {
 		/* mbedtls has no function to read system CA certificates.
 		 * so if there is no crt, we skip cert verify
